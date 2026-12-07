@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jhonnia Karaoke Management System</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
 <style>
 :root{--b:#2563eb;--bg:#f4f7fb;--t:#0f172a}*{box-sizing:border-box}body{margin:0;font:14px Inter,system-ui,sans-serif;background:var(--bg);color:var(--t)}
 header{background:linear-gradient(90deg,#1d4ed8,#3b82f6);color:#fff;padding:12px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}header h1{font-size:17px;margin:0;flex:1}
@@ -16,10 +16,13 @@ dialog{border:0;border-radius:16px;padding:18px;width:min(380px,92vw)}dialog lab
 #toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:10}
 .login{max-width:320px;margin:12vh auto;background:#fff;padding:24px;border-radius:18px;box-shadow:0 4px 20px #0f172a1a}.login input{width:100%;padding:10px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px}
 </style></head><body>
-<div id="app"></div><div id="pop"><div></div></div><div id="toast"></div><dialog id="dlg"></dialog>
+<div id="app" style="padding:20px">Memuat aplikasi...</div><div id="pop"><div></div></div><div id="toast"></div><dialog id="dlg"></dialog>
 <script>
 // ====== ISI DUA BARIS INI (Supabase > Project Settings > API). Pakai anon/publishable key, BUKAN service_role ======
-const SB_URL='sb_publishable_zeMRFTh8kFx3ttA9mzCwsA_FNz-QS53', SB_KEY='sb_publishable_zeMRFTh8kFx3ttA9mzCwsA_FNz-QS53';
+let SB_URL='https://kcxyxiqbstqxdqxeyrcf.supabase.co', SB_KEY=localStorage.getItem('sbk')||'';
+const showErr=m=>{if(String(m).includes('STOP_SETUP'))return;document.getElementById('app').innerHTML='<div style="padding:20px;color:#b91c1c"><b>Error:</b> '+m+'</div>'};
+window.onerror=m=>showErr(m);window.onunhandledrejection=e=>showErr(e.reason&&e.reason.message||e.reason);
+if(!SB_KEY){document.getElementById('app').innerHTML='<div class="login"><h2>Setup pertama</h2><p class="s">Tempel Publishable key dari Supabase (Settings > API Keys). Cukup sekali di perangkat ini.</p><input id="k" placeholder="sb_publishable_..."><button style="width:100%" onclick="var v=document.getElementById(\'k\').value.trim();if(v){localStorage.setItem(\'sbk\',v);location.reload()}">Simpan</button></div>';throw new Error('STOP_SETUP')}
 const CLOSE_MIN=23*60; // batas operasional 23.00 (acuan, tidak memotong sesi otomatis)
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=s=>document.querySelector(s), rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
@@ -86,5 +89,6 @@ async function boot(){clearInterval(pubTimer);await syncTime();
  me=data;await load()}
 sb.auth.onAuthStateChange((e)=>{if(e=='SIGNED_IN'||e=='SIGNED_OUT')boot()});
 sb.channel('live').on('postgres_changes',{event:'*',schema:'public'},()=>me&&load()).subscribe();
-setInterval(tick,1000);setInterval(()=>me&&load(),30000);boot();
+setInterval(tick,1000);setInterval(()=>me&&load(),30000);
+boot();
 </script></body></html>
