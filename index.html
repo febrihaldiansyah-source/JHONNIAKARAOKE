@@ -33,7 +33,8 @@ let off=0,me=null,rooms=[],sess={},audioOn=false,vol=.8,ctx,queue=[];
 const seen=()=>JSON.parse(localStorage.getItem('seen')||'[]');
 const now=()=>Date.now()+off;
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3500)}
-async function syncTime(){const t0=Date.now();const {data}=await sb.rpc('server_now');if(data)off=new Date(data).getTime()-(t0+(Date.now()-t0)/2)}
+const TO=(pr,ms)=>Promise.race([pr,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))]);
+async function syncTime(){try{const t0=Date.now();const {data}=await TO(sb.rpc('server_now'),5000);if(data)off=new Date(data).getTime()-(t0+(Date.now()-t0)/2)}catch(e){}}
 function beep(n){if(!audioOn)return;for(let i=0;i<n;i++){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=vol;o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+i*.5);o.stop(ctx.currentTime+i*.5+.3)}}
 function enableAudio(){ctx=ctx||new AudioContext();ctx.resume();audioOn=true;beep(1);render()}
 async function run(fn,args){const {error}=await sb.rpc(fn,args);if(error)toast(error.message);else{toast('Tersimpan');load()}}
@@ -82,12 +83,17 @@ async function publik(){const {data}=await sb.from('public_rooms').select('*').o
  return `<div class="card ${busy?'active':''}"><h3>${r.name}<span class="tag">${r.category}</span></h3><div class="s">${rp(r.price)}/jam</div><div class="big" style="font-size:20px">${r.status=='ready'?'Tersedia':'Sedang digunakan'}</div>${busy?`<div class="s">${e?'Estimasi tersedia pukul '+hm(r.end_at):'Sedang dibersihkan'}</div>`:''}</div>`}).join('')}</div>
  <div style="padding:0 16px 20px"><a href="https://wa.me/6282269273541?text=${encodeURIComponent('Halo Admin Jhonnia, saya ingin booking karaoke.')}"><button class="k">BOOKING VIA WHATSAPP</button></a> <a href="#" onclick="location.hash='';boot();return false" class="s">Login staf</a></div>`}
 let pubTimer;
-async function boot(){clearInterval(pubTimer);await syncTime();
+const st=m=>{if(!me)$('#app').innerHTML='<div style="padding:20px">'+m+'</div>'};
+async function boot(){clearInterval(pubTimer);st('Menyambung ke server...');await syncTime();
  if(location.hash=='#publik'){publik();pubTimer=setInterval(publik,15000);return}
- const {data:{session}}=await sb.auth.getSession();if(!session){me=null;return loginUI()}
- const {data}=await sb.from('profiles').select('*').eq('id',session.user.id).single();if(!data){toast('Akun belum punya role');return}
+ let session=null;try{const r=await TO(sb.auth.getSession(),6000);session=r.data.session}catch(e){Object.keys(localStorage).filter(k=>k.startsWith('sb-')).forEach(k=>localStorage.removeItem(k))}
+ if(!session){me=null;return loginUI()}
+ st('Memuat data akun...');
+ const {data,error}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
+ if(error){st('Error: '+error.message+' <br><br><button onclick="sb.auth.signOut()">Keluar</button>');return}
+ if(!data){st('Akun belum punya role. Jalankan SQL pengisian profiles di Supabase. <br><br><button onclick="sb.auth.signOut()">Keluar</button>');return}
  me=data;await load()}
-sb.auth.onAuthStateChange((e)=>{if(e=='SIGNED_IN'||e=='SIGNED_OUT')boot()});
+sb.auth.onAuthStateChange((e)=>{if(e=='SIGNED_OUT'){me=null;setTimeout(boot,0)}else if(e=='SIGNED_IN'&&!me)setTimeout(boot,0)});
 sb.channel('live').on('postgres_changes',{event:'*',schema:'public'},()=>me&&load()).subscribe();
 setInterval(tick,1000);setInterval(()=>me&&load(),30000);
 boot();
