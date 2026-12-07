@@ -2,40 +2,43 @@
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jhonnia Karaoke Management System</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#2563eb"><style>
-:root{--b:#2563eb;--t:#0f172a;--m:#64748b}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font:14px/1.45 Inter,system-ui,sans-serif;color:var(--t);min-height:100vh;background:linear-gradient(180deg,#fff 0%,#eef4ff 45%,#cfe0ff 100%) fixed}
-button{border:0;border-radius:12px;padding:10px 16px;background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;font:600 14px Inter,sans-serif;cursor:pointer;box-shadow:0 4px 12px #2563eb33;transition:.15s}button:active{transform:scale(.97)}
-button.g{background:#fff;color:#334155;box-shadow:0 1px 4px #0f172a1f}button.r{background:linear-gradient(135deg,#dc2626,#f87171);box-shadow:0 4px 12px #dc262633}button.k{background:linear-gradient(135deg,#16a34a,#4ade80);box-shadow:0 4px 12px #16a34a33}
-.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 20px;background:#ffffffcc;backdrop-filter:blur(14px);border-bottom:1px solid #dbe7ff}
-.brand{display:flex;gap:10px;align-items:center}.brand b{display:block;font-size:16px;line-height:1.1}.brand small,.user small{display:block;color:var(--m);font-size:11px}.sp{flex:1}
-.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#1d4ed8,#60a5fa);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;box-shadow:0 4px 12px #2563eb44}
-.clk{font-weight:700;font-variant-numeric:tabular-nums;color:#1d4ed8;background:#e8f0ff;padding:6px 12px;border-radius:10px}.user{text-align:right;font-weight:600}
-main{max-width:1280px;margin:0 auto;padding:18px 20px 40px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.stat{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 4px 18px #1d4ed814}.stat b{display:block;font-size:26px;font-weight:800;color:#1d4ed8}.stat span{color:var(--m);font-size:12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
-.card{--c:#16a34a;position:relative;overflow:hidden;background:#fff;border-radius:22px;padding:18px;box-shadow:0 8px 28px #1d4ed81a;border:1px solid #e6eefc}
-.card::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:var(--c)}.card.active{--c:#dc2626}.card.y{--c:#eab308}.card.o{--c:#f97316}.card.x{--c:#7f1d1d}.card.cleaning{--c:#64748b}
-.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-top:4px}.ch h3{margin:0 0 4px;font-size:18px}
-.tag{font-size:11px;font-weight:700;background:#e0ecff;color:#1d4ed8;border-radius:8px;padding:2px 8px}.pill{font-size:11px;font-weight:700;background:var(--c);color:#fff;border-radius:99px;padding:4px 10px;white-space:nowrap}
-.price{margin:8px 0;font-weight:700}.price small,.s{color:var(--m);font-size:12px;font-weight:500}.price a{font-size:12px;margin-left:6px}
-.big{font:800 42px/1 Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-1px;margin:6px 0 10px}.idle{font:800 26px Inter;color:var(--c);margin:14px 0}
-.bar{height:8px;border-radius:9px;background:#e8eefb;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--c);transition:width 1s linear}
-.info{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}.info div{background:#f3f7ff;border-radius:10px;padding:6px 8px;font-weight:700}.info small{display:block;color:var(--m);font-size:10px;font-weight:600}
-.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{background:#eef3ff;color:#1e40af;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:600}.chip.gift{background:#dcfce7;color:#166534}
-.pay{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:10px 12px;background:#f8fafc;border-radius:12px}.pay b{font-size:15px}
-.ok,.no,.part{font-size:11px;font-weight:800;border-radius:8px;padding:3px 8px}.ok{background:#dcfce7;color:#166534}.no{background:#fee2e2;color:#991b1b}.part{background:#fef3c7;color:#92400e}
-.warn{color:#c2410c;font-weight:600;font-size:12px;margin-top:8px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.row button{flex:1;min-height:44px}
-dialog{border:0;border-radius:20px;padding:20px;width:min(400px,94vw);box-shadow:0 20px 60px #0f172a44}dialog::backdrop{background:#0f172a66;backdrop-filter:blur(3px)}dialog h3{margin:0 0 6px}
-dialog label{display:block;margin:12px 0 4px;font-weight:600;font-size:12px;color:#475569}dialog input,dialog select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px;font:15px Inter,sans-serif;background:#f8fafc}
-#pop{position:fixed;inset:0;background:#0f172acc;display:none;align-items:center;justify-content:center;z-index:20;padding:16px}#pop div{background:#fff;border-radius:24px;padding:32px;text-align:center;max-width:440px;box-shadow:0 20px 60px #0008}#pop h2{color:#dc2626;margin:0 0 6px}#pop h1{margin:0 0 10px;font-size:34px;color:#1d4ed8}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:12px 18px;border-radius:12px;display:none;z-index:30;max-width:90vw}
-.login{max-width:380px;margin:9vh auto;padding:30px 26px;background:#fff;border-radius:26px;box-shadow:0 20px 60px #1d4ed82e;text-align:center}.login .logo{margin:0 auto 12px;width:56px;height:56px;font-size:26px;border-radius:18px}.login h2{margin:0}
-.login input{width:100%;padding:14px;margin:8px 0;border:1px solid #cbd5e1;border-radius:12px;font:16px Inter,sans-serif;background:#f8fafc}.login button{width:100%;padding:14px;margin-top:6px}
-.hero{text-align:center;padding:34px 16px 12px}.hero h1{margin:10px 0 4px;font-size:28px}.hero p{margin:0;color:#1d4ed8;font-weight:600}.hero .logo{margin:0 auto}
-.cta{text-align:center;margin-top:26px;display:flex;flex-direction:column;gap:12px;align-items:center}.cta button{padding:16px 28px;font-size:16px}
-@media(max-width:820px){.stats{grid-template-columns:repeat(2,1fr)}.clk,.vol{display:none}}
-@media(max-width:560px){.top{padding:10px 12px}main{padding:12px}.grid{grid-template-columns:1fr}.big{font-size:38px}.hero h1{font-size:22px}dialog{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:22px 22px 0 0}}
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><meta name="theme-color" content="#1c63d6"><style>
+:root{--bg:#f3f8ff;--ink:#0b1b33;--mut:#5b6b85;--line:#dbe6f5;--b1:#1c63d6;--b2:#3b8bff;--b3:#eaf3ff;--sh:0 10px 30px rgba(11,61,145,.10)}*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-top:env(safe-area-inset-top,0px)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+button{border:0;border-radius:12px;padding:11px 18px;background:linear-gradient(135deg,var(--b1),var(--b2));color:#fff;font:700 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer;box-shadow:0 8px 20px rgba(29,111,232,.3);transition:.2s}button:hover{transform:translateY(-1px)}button:active{transform:scale(.97)}
+button.g{background:#fff;color:var(--b1);border:1px solid var(--line);box-shadow:none}button.r{background:linear-gradient(135deg,#d6364b,#f06a7b);box-shadow:0 8px 20px rgba(214,54,75,.28)}button.k{background:linear-gradient(135deg,#0f9d6b,#34d399);box-shadow:0 8px 20px rgba(15,157,107,.28)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 20px;background:rgba(255,255,255,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:10px;align-items:center}.brand b{display:block;font-size:16px;line-height:1.1;font-weight:800;letter-spacing:-.02em}.brand small,.user small{display:block;color:var(--mut);font-size:11px;font-weight:500}.sp{flex:1}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--b1),var(--b2));color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
+.clk{font-weight:700;font-variant-numeric:tabular-nums;color:var(--b1);background:var(--b3);padding:7px 12px;border-radius:10px}.user{text-align:right;font-weight:700}.vol{width:80px}
+.hero{background:radial-gradient(900px 400px at 85% -10%,#ffffff55,transparent),linear-gradient(135deg,#1c63d6,#3b8bff 60%,#7ab8ff);color:#fff;padding:38px 0 96px}
+.hero h1{font-size:clamp(30px,5.5vw,50px);line-height:1.08;letter-spacing:-.03em;margin:14px 0 10px;font-weight:800}.hero p{max-width:540px;color:#d6e6ff;font-size:16px;margin:0}
+.chip{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);padding:7px 14px;border-radius:99px;font-size:13px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:-62px 0 22px;position:relative}.stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--sh)}.stat b{display:block;font-size:28px;letter-spacing:-.02em;color:var(--b1)}.stat span{font-size:13px;color:var(--mut);font-weight:500}
+main{padding-bottom:50px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.card{--c:#0f9d6b;position:relative;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--sh)}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}.card.active{--c:#1c63d6}.card.y{--c:#e0a800}.card.o{--c:#f97316}.card.x{--c:#d6364b}.card.cleaning{--c:#64748b}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.ch h3{margin:0 0 6px;font-size:19px;font-weight:800;letter-spacing:-.02em}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--b3);color:var(--b2)}.pill{font-size:11px;font-weight:800;background:var(--c);color:#fff;border-radius:99px;padding:5px 12px;white-space:nowrap}
+.price{margin:10px 0;font-weight:800;font-size:15px}.price small,.s{color:var(--mut);font-size:12.5px;font-weight:500}.price a{font-size:12px;margin-left:8px;color:var(--b2);font-weight:700}
+.big{font:800 46px/1 'Plus Jakarta Sans',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-2px;margin:8px 0 12px;color:var(--c)}.idle{font:800 24px 'Plus Jakarta Sans';color:var(--c);margin:16px 0 4px;letter-spacing:-.02em}
+.bar{height:10px;border-radius:99px;background:var(--b3);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--c);border-radius:99px;transition:width 1s linear}
+.info{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.info div{background:var(--b3);border-radius:12px;padding:8px 10px;font-weight:800}.info small{display:block;color:var(--mut);font-size:10.5px;font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips .chip{background:var(--b3);border:0;color:var(--b1);padding:4px 10px;font-size:12px}.chips .gift{background:#dcfce7;color:#166534}
+.pay{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px}.pay b{font-size:17px;letter-spacing:-.02em}
+.ok,.no,.part{font-size:11px;font-weight:800;border-radius:99px;padding:4px 11px}.ok{background:#dcfce7;color:#166534}.no{background:#fff1f2;color:#9f1239}.part{background:#fef3c7;color:#92400e}
+.warn{background:#fff7ed;color:#c2410c;font-weight:600;font-size:12.5px;margin-top:10px;padding:8px 12px;border-radius:12px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.row button{flex:1;min-height:46px}
+dialog{border:0;border-radius:22px;padding:22px;width:min(420px,94vw);box-shadow:0 20px 60px #0b1b3355;font-family:'Plus Jakarta Sans',sans-serif}dialog::backdrop{background:#0b1b3366;backdrop-filter:blur(3px)}dialog h3{margin:0 0 4px;font-size:19px;font-weight:800}
+dialog label{display:block;margin:14px 0 6px;font-weight:700;font-size:13px}dialog input,dialog select{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;font:15px 'Plus Jakarta Sans',sans-serif;background:#fff}dialog input:focus,dialog select:focus{outline:0;border-color:var(--b2);box-shadow:0 0 0 4px rgba(29,111,232,.15)}
+#pop{position:fixed;inset:0;background:#0b1b33d9;display:none;align-items:center;justify-content:center;z-index:60;padding:16px}#pop div{background:#fff;border-radius:26px;padding:34px;text-align:center;max-width:440px;box-shadow:0 20px 60px #0008}#pop h2{color:#d6364b;margin:0 0 6px}#pop h1{margin:0 0 10px;font-size:36px;color:var(--b1)}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;display:none;z-index:70;max-width:90vw;font-weight:600}
+.lw{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(900px 400px at 85% -10%,#ffffff55,transparent),linear-gradient(135deg,#1c63d6,#3b8bff 60%,#7ab8ff)}
+.login{width:100%;max-width:390px;margin:8vh auto;padding:32px 26px;background:#fff;border-radius:26px;box-shadow:0 24px 70px #0b3d9144;text-align:center}.lw .login{margin:0}.login .logo{margin:0 auto 14px;width:58px;height:58px;font-size:26px;border-radius:18px}.login h2{margin:0;font-weight:800;letter-spacing:-.02em}
+.login input{width:100%;padding:14px;margin:8px 0;border:1.5px solid var(--line);border-radius:12px;font:16px 'Plus Jakarta Sans',sans-serif}.login input:focus{outline:0;border-color:var(--b2);box-shadow:0 0 0 4px rgba(29,111,232,.15)}.login button{width:100%;padding:14px;margin-top:8px}
+.cta{text-align:center;margin-top:28px;display:flex;flex-direction:column;gap:12px;align-items:center}.cta button{padding:16px 30px;font-size:16px}
+@media(max-width:820px){.clk,.vol{display:none}}
+@media(max-width:560px){.wrap{padding:0 14px}.top{padding:10px 12px}.grid{grid-template-columns:1fr}.big{font-size:40px}.hero{padding:28px 0 90px}dialog{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:24px 24px 0 0}}
 </style></head><body>
 <div id="app" style="padding:20px">Memuat aplikasi...</div><div id="pop"><div></div></div><div id="toast"></div><dialog id="dlg"></dialog>
 <script>
@@ -80,8 +83,7 @@ function render(){if(!me)return;const R=me.role,can2=R!='lantai1',can1=R!='lanta
  const unpaid=Object.values(sess).filter(s=>s.paid_amount<s.price_snapshot*s.paid_min/60).length;
  $('#app').innerHTML=`<header class="top"><div class="brand"><span class="logo">J</span><div><b>Jhonnia Karaoke</b><small>Management System</small></div></div><div class="sp"></div><span id="clk" class="clk"></span><span id="net"></span>
  ${can2?`<input class="vol" type="range" min="0.1" max="1" step="0.1" value="${vol}" oninput="vol=+this.value"><button class="${audioOn?'k':'r'}" onclick="enableAudio()">${audioOn?'🔊 Suara aktif':'🔇 Aktifkan suara'}</button>`:''}
- <div class="user">${me.username}<small>${R}</small></div><button class="g" onclick="sb.auth.signOut()">Keluar</button></header>
- <main><div class="stats"><div class="stat"><b>${rd}</b><span>Room tersedia</span></div><div class="stat"><b>${act}</b><span>Sedang digunakan</span></div><div class="stat"><b>${cl}</b><span>Perlu dibersihkan</span></div><div class="stat"><b>${unpaid}</b><span>Belum lunas</span></div></div>
+ <div class="user">${me.username}<small>${R}</small></div><button class="g" onclick="sb.auth.signOut()">Keluar</button></header><section class="hero"><div class="wrap"><span class="chip">● Live · sinkron real-time</span><h1>${{manager:"Dashboard Manager",lantai1:"Kasir · Lantai 1",lantai2:"Operasional · Lantai 2"}[R]}</h1><p>Pantau semua room karaoke, timer, dan pembayaran dalam satu layar.</p></div></section><main class="wrap"><div class="stats"><div class="stat"><b>${rd}</b><span>Room tersedia</span></div><div class="stat"><b>${act}</b><span>Sedang digunakan</span></div><div class="stat"><b>${cl}</b><span>Perlu dibersihkan</span></div><div class="stat"><b>${unpaid}</b><span>Belum lunas</span></div></div>
  <div class="grid">${rooms.map(r=>{const s=sess[r.id],tot=s?s.price_snapshot*s.paid_min/60:0,lbl=r.status=='ready'?'TERSEDIA':r.status=='cleaning'?'CLEANING':'TERISI';
  const price=`<div class="price">${rp(r.price)}<small>/jam</small>${R=='manager'?`<a href="#" onclick="A.price(${r.id},${r.price});return false">ubah</a>`:''}</div>`;
  return `<div class="card ${r.status}" id="c${r.id}"><div class="ch"><div><h3>${r.name}</h3><span class="tag">${r.category}</span></div><span class="pill" id="s${r.id}">${lbl}</span></div>${price}
@@ -103,12 +105,14 @@ function showPop(){const p=$('#pop');if(!queue.length){p.style.display='none';re
  p.style.display='flex';p.firstChild.innerHTML=q.st==5?`<h2>PERINGATAN WAKTU KARAOKE</h2><h1>${q.r}</h1><p>Sisa waktu 5 menit! Informasikan pelanggan bahwa karaoke hampir berakhir, tersisa 1 lagu.</p>`:`<h2>${q.r}</h2><p><b>WAKTU KARAOKE TELAH HABIS.</b><br>Silakan lakukan pengecekan room.</p>`;
  p.firstChild.innerHTML+=`<p class="s">Antrean peringatan: ${queue.length-1} lagi</p><button onclick="queue.shift();showPop()">OK</button>`}
 // ====== LOGIN & PUBLIK ======
-function loginUI(){$('#app').innerHTML=`<div class="login"><span class="logo">J</span><h2>Jhonnia Karaoke</h2><p class="s">Masuk untuk mengelola operasional</p><input id="u" placeholder="Username" autocapitalize="none" autocomplete="username"><input id="p" type="password" inputmode="numeric" placeholder="PIN" autocomplete="current-password" onkeydown="if(event.key=='Enter')doLogin()"><button onclick="doLogin()">Masuk</button><p class="s"><a href="#publik" onclick="setTimeout(boot,50)">Lihat ketersediaan room (pelanggan)</a></p></div>`}
+function loginUI(){$('#app').innerHTML=`<div class="lw"><div class="login"><span class="logo">J</span><h2>Jhonnia Karaoke</h2><p class="s">Masuk untuk mengelola operasional</p><input id="u" placeholder="Username" autocapitalize="none" autocomplete="username"><input id="p" type="password" inputmode="numeric" placeholder="PIN" autocomplete="current-password" onkeydown="if(event.key=='Enter')doLogin()"><button onclick="doLogin()">Masuk</button><p class="s"><a href="#publik" onclick="setTimeout(boot,50)">Lihat ketersediaan room (pelanggan)</a></p></div></div>`}
 async function doLogin(){const {error}=await sb.auth.signInWithPassword({email:$('#u').value.trim().toLowerCase()+'@jhonnia.app',password:$('#p').value});if(error)toast('Username/PIN salah')}
-async function publik(){const {data}=await sb.from('public_rooms').select('*').order('id');if(!data)return;const n=now(),free=data.filter(r=>r.status=='ready').length;
- $('#app').innerHTML=`<div class="hero"><span class="logo">J</span><h1>Jhonnia Karaoke & Resto</h1><p>${free} dari ${data.length} room tersedia saat ini</p></div><main><div class="grid">${data.map(r=>{const busy=r.status!='ready',e=r.end_at&&new Date(r.end_at)>n;
+async function publik(){const {data}=await sb.from('public_rooms').select('*').order('id');if(!data)return;const n=now(),free=data.filter(r=>r.status=='ready').length,wa='https://wa.me/6282269273541?text='+encodeURIComponent('Halo Admin Jhonnia, saya ingin booking karaoke.');
+ $('#app').innerHTML=`<header class="top"><div class="brand"><span class="logo">J</span><div><b>Jhonnia Karaoke & Resto</b><small>Status room real-time</small></div></div><div class="sp"></div><a href="${wa}"><button class="k">💬 Booking</button></a></header>
+ <section class="hero"><div class="wrap"><span class="chip">● Update langsung</span><h1>Room karaoke yang tersedia hari ini</h1><p>Lihat room yang kosong beserta estimasi waktunya, lalu booking lewat WhatsApp.</p></div></section>
+ <main class="wrap"><div class="stats"><div class="stat"><b>${free}</b><span>Room tersedia</span></div><div class="stat"><b>${data.length-free}</b><span>Sedang digunakan</span></div></div><div class="grid">${data.map(r=>{const busy=r.status!='ready',e=r.end_at&&new Date(r.end_at)>n;
  return `<div class="card ${busy?'active':'ready'}"><div class="ch"><div><h3>${r.name}</h3><span class="tag">${r.category}</span></div><span class="pill">${busy?'DIGUNAKAN':'TERSEDIA'}</span></div><div class="price">${rp(r.price)}<small>/jam</small></div><p class="s" style="margin:0">${!busy?'Silakan datang atau booking sekarang':e?'Estimasi tersedia pukul '+hm(r.end_at):'Sedang dibersihkan, segera tersedia'}</p></div>`}).join('')}</div>
- <div class="cta"><a href="https://wa.me/6282269273541?text=${encodeURIComponent('Halo Admin Jhonnia, saya ingin booking karaoke.')}"><button class="k">💬 BOOKING VIA WHATSAPP</button></a><a href="#" onclick="location.hash='';boot();return false" class="s">Login staf</a></div></main>`}
+ <div class="cta"><a href="${wa}"><button class="k">💬 BOOKING VIA WHATSAPP</button></a><a href="#" onclick="location.hash='';boot();return false" class="s">Login staf</a></div></main>`}
 let pubTimer;
 const st=m=>{if(!me)$('#app').innerHTML='<div style="padding:20px">'+m+'</div>'};
 async function boot(){clearInterval(pubTimer);st('Menyambung ke server...');await syncTime();
