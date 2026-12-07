@@ -39,6 +39,17 @@ dialog label{display:block;margin:14px 0 6px;font-weight:700;font-size:13px}dial
 .cta{text-align:center;margin-top:28px;display:flex;flex-direction:column;gap:12px;align-items:center}.cta button{padding:16px 30px;font-size:16px}
 @media(max-width:820px){.clk,.vol{display:none}}
 @media(max-width:560px){.wrap{padding:0 14px}.top{padding:10px 12px}.grid{grid-template-columns:1fr}.big{font-size:40px}.hero{padding:28px 0 90px}dialog{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:24px 24px 0 0}}
+
+.w2{max-width:1760px;margin:0 auto;padding:0 20px}.sbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 0 8px}.sbar .sp{flex:1}
+.tabs{display:flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px;box-shadow:var(--sh)}.tabs button{background:transparent;color:var(--mut);box-shadow:none;padding:9px 18px}.tabs button.on{background:linear-gradient(135deg,var(--b1),var(--b2));color:#fff}.tabs i{font-style:normal;background:#d6364b;color:#fff;border-radius:99px;padding:1px 8px;margin-left:6px;font-size:11px}
+.sc{background:#fff;border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-weight:600;color:var(--mut)}.sc b{color:var(--b1);font-size:15px}
+.alert{padding:13px 18px;border-radius:14px;background:linear-gradient(135deg,#fff7ed,#ffedd5);border:1px solid #fdba74;color:#9a3412;font-weight:700;cursor:pointer;margin-bottom:12px;animation:pl 1.6s infinite}.alert.calm{background:#ecfdf5;border-color:#a7f3d0;color:#065f46;animation:none;cursor:default}@keyframes pl{50%{box-shadow:0 0 0 7px #fdba7440}}
+.rooms{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:16px;min-height:calc(100vh - 215px)}.rooms .card{display:flex;flex-direction:column;padding:24px}.rooms .card .row{margin-top:auto;padding-top:14px}.rooms .ch h3{font-size:24px}.rooms .big{font-size:clamp(46px,4.4vw,78px);margin:12px 0 14px}.rooms .idle{font-size:30px;margin:auto 0 8px}
+.side h3{font-size:16px;margin:0 0 8px}.side h3+.li{margin-top:0}.li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.li span{color:var(--mut);white-space:nowrap}.side .li:last-of-type{border:0}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}.list .card{padding:20px 22px}.list .card.dim{opacity:.55}.ph{display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px}.ph h2{margin:0;font-size:24px;letter-spacing:-.02em}
+.ib{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px;color:var(--b1);text-decoration:none;cursor:pointer;font-family:inherit}.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.acts button{padding:8px 12px;font-size:12.5px;box-shadow:none}.bd{font-size:11px;font-weight:800;border-radius:99px;padding:4px 11px;background:var(--b3);color:var(--b1)}.bd.late{background:#fee2e2;color:#991b1b}.bd.ok{background:#dcfce7;color:#166534}
+@media(max-width:1200px){.rooms{grid-template-columns:repeat(2,1fr);min-height:0;grid-auto-rows:auto}}@media(max-width:700px){.rooms{grid-template-columns:1fr}.rooms .big{font-size:52px}.w2{padding:0 12px}.tabs{width:100%}.tabs button{flex:1;padding:9px 6px}}
 </style></head><body>
 <div id="app" style="padding:20px">Memuat aplikasi...</div><div id="pop"><div></div></div><div id="toast"></div><dialog id="dlg"></dialog>
 <script>
@@ -73,29 +84,59 @@ const A={
  stop(id){if(confirm('Hentikan sesi ini?'))run('stop_session',{p_id:id})},
  ready(id){run('room_ready',{p_room:id})},
  pay(id,tot,paid){form('Pembayaran (total tagihan '+rp(tot)+')',[{k:'a',l:'Total sudah dibayar (Rp)',t:'number',v:paid}],v=>run('set_paid',{p_id:id,p_amount:+v.a}))},
+ booking(){form('Booking Baru',[{k:'n',l:'Nama pelanggan'},{k:'p',l:'No. WhatsApp',t:'tel'},{k:'j',l:'Jenis reservasi',o:[['karaoke','🎤 Karaoke'],['resto','🍽 Resto'],['gabungan','🍽🎤 Resto + Karaoke']]},{k:'a',l:'Tanggal & jam datang (WIB)',t:'datetime-local',v:wibNow()},{k:'x',l:'Jumlah orang',t:'number',v:4},{k:'r',l:'Room diinginkan',o:roomOpts()},{k:'c',l:'Catatan'}],v=>{if(!v.n)return toast('Nama wajib diisi');run('add_booking',{p_kind:v.j,p_name:v.n,p_phone:v.p,p_at:new Date(v.a+':00+07:00').toISOString(),p_pax:+v.x||1,p_room:v.r||null,p_notes:v.c})})},
+ bset(id,st){run('set_booking',{p_id:id,p_status:st})},
+ queue(){form('Tambah Antrean',[{k:'t',l:'Nomor meja'},{k:'n',l:'Nama pelanggan'},{k:'p',l:'WhatsApp (opsional)',t:'tel'},{k:'r',l:'Room diinginkan',o:roomOpts()},{k:'e',l:'Estimasi tunggu (menit)',t:'number',v:30},{k:'c',l:'Catatan'}],v=>run('add_queue',{p_table:v.t,p_name:v.n,p_phone:v.p,p_room:v.r||null,p_est:+v.e||null,p_notes:v.c}))},
+ qset(id,st){run('set_queue',{p_id:id,p_status:st})},
  price(id,p){form('Ubah harga per jam',[{k:'p',l:'Harga (Rp)',t:'number',v:p}],v=>run('set_price',{p_room:id,p_price:+v.p}))}
 };
 // ====== DATA ======
-async function load(){const r=await sb.from('rooms').select('*').order('id');const s=await sb.from('sessions').select('*').is('stopped_at',null);
- if(r.data){rooms=r.data;sess={};(s.data||[]).forEach(x=>sess[x.room_id]=x);render()}}
-function render(){if(!me)return;const R=me.role,can2=R!='lantai1',can1=R!='lantai2';
- const act=rooms.filter(r=>r.status=='active').length,cl=rooms.filter(r=>r.status=='cleaning').length,rd=rooms.length-act-cl;
- const unpaid=Object.values(sess).filter(s=>s.paid_amount<s.price_snapshot*s.paid_min/60).length;
- $('#app').innerHTML=`<header class="top"><div class="brand"><span class="logo">J</span><div><b>Jhonnia Karaoke</b><small>Management System</small></div></div><div class="sp"></div><span id="clk" class="clk"></span><span id="net"></span>
- ${can2?`<input class="vol" type="range" min="0.1" max="1" step="0.1" value="${vol}" oninput="vol=+this.value"><button class="${audioOn?'k':'r'}" onclick="enableAudio()">${audioOn?'🔊 Suara aktif':'🔇 Aktifkan suara'}</button>`:''}
- <div class="user">${me.username}<small>${R}</small></div><button class="g" onclick="sb.auth.signOut()">Keluar</button></header><section class="hero"><div class="wrap"><span class="chip">● Live · sinkron real-time</span><h1>${{manager:"Dashboard Manager",lantai1:"Kasir · Lantai 1",lantai2:"Operasional · Lantai 2"}[R]}</h1><p>Pantau semua room karaoke, timer, dan pembayaran dalam satu layar.</p></div></section><main class="wrap"><div class="stats"><div class="stat"><b>${rd}</b><span>Room tersedia</span></div><div class="stat"><b>${act}</b><span>Sedang digunakan</span></div><div class="stat"><b>${cl}</b><span>Perlu dibersihkan</span></div><div class="stat"><b>${unpaid}</b><span>Belum lunas</span></div></div>
- <div class="grid">${rooms.map(r=>{const s=sess[r.id],tot=s?s.price_snapshot*s.paid_min/60:0,lbl=r.status=='ready'?'TERSEDIA':r.status=='cleaning'?'CLEANING':'TERISI';
- const price=`<div class="price">${rp(r.price)}<small>/jam</small>${R=='manager'?`<a href="#" onclick="A.price(${r.id},${r.price});return false">ubah</a>`:''}</div>`;
- return `<div class="card ${r.status}" id="c${r.id}"><div class="ch"><div><h3>${r.name}</h3><span class="tag">${r.category}</span></div><span class="pill" id="s${r.id}">${lbl}</span></div>${price}
+let tab='room',bookings=[],wq=[],today=[];
+const wibNow=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,16);
+const day0=()=>{const d=new Date(Date.now()+7*36e5);d.setUTCHours(0,0,0,0);return new Date(d-7*36e5).toISOString()};
+const roomOpts=()=>[['','Bebas (sesuai ketersediaan)'],...rooms.map(r=>[r.name,r.name])];
+const KIND={karaoke:'🎤 Karaoke',resto:'🍽 Resto',gabungan:'🍽🎤 Resto + Karaoke'};
+const waL=(p,m,t)=>{if(!p)return'';let n=p.replace(/\D/g,'');if(n[0]=='0')n='62'+n.slice(1);return `<a class="ib" target="_blank" href="https://wa.me/${n}?text=${encodeURIComponent(m)}">${t||'💬 WhatsApp'}</a>`};
+async function load(){const [r,x,b,q,t]=await Promise.all([sb.from('rooms').select('*').order('id'),sb.from('sessions').select('*').is('stopped_at',null),sb.from('bookings').select('*').gte('at',day0()).order('at'),sb.from('queue').select('*').in('status',['menunggu','dipanggil']).order('since'),sb.from('sessions').select('price_snapshot,paid_min').gte('arrived_at',day0())]);
+ if(r.data){rooms=r.data;sess={};(x.data||[]).forEach(v=>sess[v.room_id]=v);bookings=b.data||[];wq=q.data||[];today=t.data||[];render()}}
+function tile(r){const s=sess[r.id],R=me.role,can2=R!='lantai1',can1=R!='lantai2',tot=s?s.price_snapshot*s.paid_min/60:0,lbl=r.status=='ready'?'TERSEDIA':r.status=='cleaning'?'CLEANING':'TERISI';
+ return `<div class="card ${r.status}" id="c${r.id}"><div class="ch"><div><h3>${r.name}</h3><span class="tag">${r.category}</span></div><span class="pill" id="s${r.id}">${lbl}</span></div>
+ <div class="price">${rp(r.price)}<small>/jam</small>${R=='manager'?`<a href="#" onclick="A.price(${r.id},${r.price});return false">ubah</a>`:''}</div>
  ${s?`<div class="big" id="t${r.id}">--:--</div><div class="bar"><i id="p${r.id}"></i></div>
  <div class="info"><div><small>Datang</small>${hm(s.arrived_at)}</div><div><small>Mulai</small>${hm(s.start_at)}</div><div><small>Selesai</small>${hm(s.end_at)}</div></div>
  <div class="chips"><span class="chip">👤 ${s.customer||'Tanpa nama'}</span><span class="chip">${s.paid_min} mnt berbayar</span>${s.bonus_min?`<span class="chip gift">🎁 Bonus ${s.bonus_min} mnt</span>`:''}${s.limit_min?`<span class="chip">LIMIT ${s.limit_min} mnt</span>`:''}</div>
  <div class="pay"><div><small class="s">Tagihan</small><br><b>${rp(tot)}</b><br><small class="s">Dibayar ${rp(s.paid_amount)}</small></div>${s.paid_amount>=tot?'<span class="ok">LUNAS</span>':s.paid_amount>0?`<span class="part">SISA ${rp(tot-s.paid_amount)}</span>`:'<span class="no">BELUM LUNAS</span>'}</div>
  ${wibMin(s.end_at)>CLOSE_MIN?'<div class="warn">⚠ Estimasi selesai melewati 23.00</div>':''}${s.limit_min&&s.paid_min+s.bonus_min>s.limit_min?'<div class="warn">⚠ Melebihi LIMIT</div>':''}
- <div class="row">${can2?`<button onclick="A.extend(${s.id})">+ EXTEND</button><button class="r" onclick="A.stop(${s.id})">STOP</button>`:''}${can1?`<button class="g" onclick="A.pay(${s.id},${tot},${s.paid_amount})">💰 Bayar</button>`:''}</div>`
- :`<div class="idle">${r.status=='ready'?'Siap digunakan':'Sedang dibersihkan'}</div><div class="row">${r.status=='ready'&&can2?`<button onclick="A.start(${r.id})">▶ START</button>`:''}${r.status=='cleaning'&&can2?`<button class="k" onclick="A.ready(${r.id})">✔ ROOM READY</button>`:''}</div>`}</div>`}).join('')}</div></main>`}
+ <div class="row"><button onclick="A.extend(${s.id})">+ EXTEND</button><button class="r" onclick="A.stop(${s.id})">STOP</button><button class="g" onclick="A.pay(${s.id},${tot},${s.paid_amount})">💰 Bayar</button></div>`
+ :`<div class="idle">${r.status=='ready'?'Siap digunakan':'Sedang dibersihkan'}</div><div class="row">${r.status=='ready'?`<button onclick="A.start(${r.id})">▶ START</button>`:`<button class="k" onclick="A.ready(${r.id})">✔ ROOM READY</button>`}</div>`}</div>`}
+const actv=b=>['menunggu','dikonfirmasi'].includes(b.status),mnt=d=>Math.max(0,Math.floor((now()-new Date(d))/6e4));
+function render(){if(!me)return;const R=me.role,can1=R!='lantai2';
+ const act=rooms.filter(r=>r.status=='active').length,cl=rooms.filter(r=>r.status=='cleaning').length,rd=rooms.length-act-cl;
+ const unpaid=Object.values(sess).filter(s=>s.paid_amount<s.price_snapshot*s.paid_min/60).length,rev=today.reduce((a,x)=>a+x.price_snapshot*x.paid_min/60,0);
+ const bk=bookings.filter(actv),late=bk.filter(b=>now()-new Date(b.at)>6e5).length;
+ const T=(k,l,n)=>`<button class="${tab==k?'on':''}" onclick="tab='${k}';render()">${l}${n?`<i>${n}</i>`:''}</button>`;
+ let body='';
+ if(tab=='room')body=`<div class="rooms">${rooms.map(tile).join('')}<div class="card side"><h3>⏳ Pelanggan menunggu</h3>${wq.slice(0,5).map(q=>`<div class="li"><b>Meja ${q.table_no||'-'} ${q.name||''}</b><span>${mnt(q.since)} mnt${q.room_pref?' · '+q.room_pref:''}</span></div>`).join('')||'<p class="s">Tidak ada antrean</p>'}
+ <h3 style="margin-top:16px">📅 Booking berikutnya</h3>${bk.slice(0,4).map(b=>`<div class="li"><b>${b.name} (${b.pax} org)</b><span>${hm(b.at)}</span></div>`).join('')||'<p class="s">Tidak ada booking</p>'}
+ <div class="row"><button onclick="A.queue()">+ Antrean</button><button class="g" onclick="A.booking()">+ Booking</button></div></div></div>`;
+ else if(tab=='book')body=`<div class="ph"><h2>📅 Booking hari ini &amp; mendatang</h2><button onclick="A.booking()">+ Booking Baru</button></div><div class="list">${bookings.map(b=>{const lt=actv(b)&&now()-new Date(b.at)>6e5;
+ return `<div class="card ${actv(b)||b.status=='datang'?'':'dim'}"><div class="ch"><div><h3>${b.name}</h3><span class="tag">${KIND[b.kind]}</span></div><span class="bd ${lt?'late':b.status=='dikonfirmasi'||b.status=='datang'?'ok':''}">${lt?'LEWAT 10 MNT':b.status.toUpperCase()}</span></div>
+ <div class="price">🕒 ${hm(b.at)} WIB · 👥 ${b.pax} orang</div><p class="s" style="margin:0">${b.room_pref?'Room: '+b.room_pref:'Room bebas'}${b.notes?' · '+b.notes:''}</p>
+ <div class="acts">${waL(b.phone,`Halo Kak ${b.name}, kami dari Jhonnia Karaoke & Resto ingin mengonfirmasi reservasi Kakak pukul ${hm(b.at)}. Mohon konfirmasinya. Terima kasih.`,'💬 Konfirmasi')}${actv(b)?waL(b.phone,`Halo Kak ${b.name}, mengingatkan reservasi Kakak di Jhonnia Karaoke & Resto pukul ${hm(b.at)}. Kami tunggu kedatangannya.`,'⏰ Reminder'):''}
+ ${b.status=='menunggu'?`<button onclick="A.bset(${b.id},'dikonfirmasi')">Konfirmasi</button>`:''}${actv(b)?`<button class="k" onclick="A.bset(${b.id},'datang')">Pelanggan datang</button><button class="g" onclick="A.bset(${b.id},'batal')">Batal</button><button class="r" onclick="A.bset(${b.id},'noshow')">No Show</button>`:''}${b.status=='datang'?`<button class="g" onclick="A.bset(${b.id},'selesai')">Selesai</button>`:''}</div></div>`}).join('')||'<p class="s">Belum ada booking.</p>'}</div>`;
+ else body=`<div class="ph"><h2>⏳ Antrean pelanggan</h2><button onclick="A.queue()">+ Tambah Antrean</button></div><div class="list">${wq.map(q=>`<div class="card"><div class="ch"><div><h3>Meja ${q.table_no||'-'}</h3><span class="tag">${q.name||'Tanpa nama'}</span></div><span class="bd ${q.status=='dipanggil'?'ok':''}">${q.status.toUpperCase()}</span></div>
+ <div class="price">⏱ Menunggu ${mnt(q.since)} mnt${q.est_min?` · estimasi ${q.est_min} mnt`:''}</div><p class="s" style="margin:0">${q.room_pref?'Ingin: '+q.room_pref:'Room bebas'}${q.notes?' · '+q.notes:''}</p>
+ <div class="acts">${waL(q.phone,`Halo Kak ${q.name||''}, room di Jhonnia Karaoke & Resto sudah tersedia. Silakan menuju lantai karaoke. Terima kasih.`,'💬 Room tersedia')}<button onclick="A.qset(${q.id},'dipanggil')">📢 Panggil</button><button class="k" onclick="A.qset(${q.id},'masuk')">Sudah masuk</button><button class="g" onclick="A.qset(${q.id},'batal')">Batal</button></div></div>`).join('')||'<p class="s">Tidak ada antrean saat ini.</p>'}</div>`;
+ $('#app').innerHTML=`<header class="top"><div class="brand"><span class="logo">J</span><div><b>Jhonnia Karaoke</b><small>${{manager:'Manager',lantai1:'Kasir · Lantai 1',lantai2:'Operasional · Lantai 2'}[R]}</small></div></div><div class="sp"></div><span id="clk" class="clk"></span><span id="net"></span>
+ <input class="vol" type="range" min="0.1" max="1" step="0.1" value="${vol}" oninput="vol=+this.value"><button class="${audioOn?'k':'r'}" onclick="enableAudio()">${audioOn?'🔊 Suara aktif':'🔇 Aktifkan suara'}</button>
+ <div class="user">${me.username}<small>${R}</small></div><button class="g" onclick="sb.auth.signOut()">Keluar</button></header>
+ <div class="w2"><div class="sbar"><div class="tabs">${T('room','🎤 Room')}${T('book','📅 Booking',bk.length)}${T('queue','⏳ Antrean',wq.length)}</div><div class="sp"></div>
+ <span class="sc"><b>${rd}</b> tersedia</span><span class="sc"><b>${act}</b> terisi</span><span class="sc"><b>${cl}</b> cleaning</span><span class="sc"><b>${unpaid}</b> belum lunas</span>${can1?`<span class="sc">Hari ini <b>${rp(rev)}</b></span>`:''}</div>
+ ${wq.length||bk.length?`<div class="alert" onclick="tab='${wq.length?'queue':'book'}';render()">⏳ ${wq.length} pelanggan menunggu · 📅 ${bk.length} booking aktif${late?` · ⚠ ${late} lewat 10 menit, cek No Show`:''}</div>`:'<div class="alert calm">✅ Tidak ada pelanggan menunggu dan tidak ada booking aktif</div>'}
+ ${body}</div>`}
 // ====== TIMER (dari timestamp server, bukan dari interval) ======
-function tick(){if(!me)return;const n=now();$('#clk')&&($('#clk').textContent=hm(n)+' WIB');$('#net')&&($('#net').textContent=navigator.onLine?'':'⚠ OFFLINE');
+function tickB(){const n=now();for(const b of bookings){if(!actv(b))continue;const d=new Date(b.at)-n;if(d<=6e5&&d>-6e5){const k='b|'+b.id;if(!seen().includes(k)){localStorage.setItem('seen',JSON.stringify([...seen().slice(-200),k]));toast('📅 Booking '+b.name+' pukul '+hm(b.at));beep(1)}}}}
+function tick(){if(!me)return;tickB();const n=now();$('#clk')&&($('#clk').textContent=hm(n)+' WIB');$('#net')&&($('#net').textContent=navigator.onLine?'':'⚠ OFFLINE');
  for(const r of rooms){const s=sess[r.id];if(!s)continue;const ms=new Date(s.end_at)-n,c=$('#c'+r.id),t=$('#t'+r.id);if(!t)continue;
   const a=Math.abs(ms)/1000,txt=`${ms<0?'-':''}${String(Math.floor(a/60)).padStart(2,'0')}:${String(Math.floor(a%60)).padStart(2,'0')}`;t.textContent=txt;const pb=$('#p'+r.id);if(pb){const tt=new Date(s.end_at)-new Date(s.start_at);pb.style.width=Math.max(0,Math.min(100,(1-ms/tt)*100))+'%'}const sp=$('#s'+r.id);if(sp)sp.textContent=ms<=0?'WAKTU HABIS':ms<=3e5?'SISA 5 MENIT':ms<=6e5?'SISA 10 MENIT':'TERISI';
   c.className='card '+(ms<=0?'x':ms<=3e5?'o':ms<=6e5?'y':'active');
@@ -111,7 +152,7 @@ async function publik(){const {data}=await sb.from('public_rooms').select('*').o
  $('#app').innerHTML=`<header class="top"><div class="brand"><span class="logo">J</span><div><b>Jhonnia Karaoke & Resto</b><small>Status room real-time</small></div></div><div class="sp"></div><a href="${wa}"><button class="k">💬 Booking</button></a></header>
  <section class="hero"><div class="wrap"><span class="chip">● Update langsung</span><h1>Room karaoke yang tersedia hari ini</h1><p>Lihat room yang kosong beserta estimasi waktunya, lalu booking lewat WhatsApp.</p></div></section>
  <main class="wrap"><div class="stats"><div class="stat"><b>${free}</b><span>Room tersedia</span></div><div class="stat"><b>${data.length-free}</b><span>Sedang digunakan</span></div></div><div class="grid">${data.map(r=>{const busy=r.status!='ready',e=r.end_at&&new Date(r.end_at)>n;
- return `<div class="card ${busy?'active':'ready'}"><div class="ch"><div><h3>${r.name}</h3><span class="tag">${r.category}</span></div><span class="pill">${busy?'DIGUNAKAN':'TERSEDIA'}</span></div><div class="price">${rp(r.price)}<small>/jam</small></div><p class="s" style="margin:0">${!busy?'Silakan datang atau booking sekarang':e?'Estimasi tersedia pukul '+hm(r.end_at):'Sedang dibersihkan, segera tersedia'}</p></div>`}).join('')}</div>
+ return `<div class="card ${busy?'active':'ready'}"><div class="ch"><div><h3>${r.name}</h3><span class="tag">${r.category}</span></div><span class="pill">${busy?'DIGUNAKAN':'TERSEDIA'}</span></div><div class="price">${rp(r.price)}<small>/jam</small></div><p class="s" style="margin:0">${!busy?'Silakan datang atau booking sekarang':e?'Estimasi tersedia pukul '+hm(r.end_at):'Sedang dibersihkan, segera tersedia'}</p>${r.next_booking?`<p class="s" style="margin:6px 0 0;color:#1c63d6;font-weight:700">Reservasi berikutnya pukul ${hm(r.next_booking)}</p>`:''}</div>`}).join('')}</div>
  <div class="cta"><a href="${wa}"><button class="k">💬 BOOKING VIA WHATSAPP</button></a><a href="#" onclick="location.hash='';boot();return false" class="s">Login staf</a></div></main>`}
 let pubTimer;
 const st=m=>{if(!me)$('#app').innerHTML='<div style="padding:20px">'+m+'</div>'};
