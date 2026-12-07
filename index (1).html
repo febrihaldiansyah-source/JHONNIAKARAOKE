@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jhonnia Karaoke Management System</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--b:#2563eb;--bg:#f4f7fb;--t:#0f172a}*{box-sizing:border-box}body{margin:0;font:14px Inter,system-ui,sans-serif;background:var(--bg);color:var(--t)}
+header{background:linear-gradient(90deg,#1d4ed8,#3b82f6);color:#fff;padding:12px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}header h1{font-size:17px;margin:0;flex:1}
+button{border:0;border-radius:10px;padding:8px 12px;background:var(--b);color:#fff;font-weight:600;cursor:pointer}button.g{background:#e2e8f0;color:var(--t)}button.r{background:#dc2626}button.k{background:#16a34a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;padding:16px}
+.card{background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 10px #0f172a14;border-top:6px solid #16a34a}
+.card.active{border-color:#dc2626}.card.y{border-color:#eab308}.card.o{border-color:#f97316}.card.x{border-color:#7f1d1d}.card.cleaning{border-color:#64748b}
+.card h3{margin:0 0 4px;display:flex;justify-content:space-between}.tag{font-size:11px;background:#dbeafe;color:#1d4ed8;border-radius:8px;padding:2px 7px}
+.big{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.s{color:#64748b;font-size:12px}.warn{color:#c2410c;font-weight:600;font-size:12px}
+dialog{border:0;border-radius:16px;padding:18px;width:min(380px,92vw)}dialog label{display:block;margin:8px 0 3px;font-weight:600}dialog input,dialog select{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px}
+#pop{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9}#pop div{background:#fff;border-radius:20px;padding:30px;text-align:center;max-width:420px}#pop h2{color:#dc2626;margin:0}
+#toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:10}
+.login{max-width:320px;margin:12vh auto;background:#fff;padding:24px;border-radius:18px;box-shadow:0 4px 20px #0f172a1a}.login input{width:100%;padding:10px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px}
+</style></head><body>
+<div id="app"></div><div id="pop"><div></div></div><div id="toast"></div><dialog id="dlg"></dialog>
+<script>
+// ====== ISI DUA BARIS INI (Supabase > Project Settings > API). Pakai anon/publishable key, BUKAN service_role ======
+const SB_URL='ISI_PROJECT_URL', SB_KEY='sb_publishable_zeMRFTh8kFx3ttA9mzCwsA_FNz-QS53';
+const CLOSE_MIN=23*60; // batas operasional 23.00 (acuan, tidak memotong sesi otomatis)
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=s=>document.querySelector(s), rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
+const T={timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',hour12:false};
+const hm=d=>new Date(d).toLocaleTimeString('id-ID',T).replace(':','.');
+const wibMin=d=>{const [h,m]=new Date(d).toLocaleTimeString('en-GB',T).split(':');return +h*60+ +m};
+let off=0,me=null,rooms=[],sess={},audioOn=false,vol=.8,ctx,queue=[];
+const seen=()=>JSON.parse(localStorage.getItem('seen')||'[]');
+const now=()=>Date.now()+off;
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3500)}
+async function syncTime(){const t0=Date.now();const {data}=await sb.rpc('server_now');if(data)off=new Date(data).getTime()-(t0+(Date.now()-t0)/2)}
+function beep(n){if(!audioOn)return;for(let i=0;i<n;i++){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=vol;o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+i*.5);o.stop(ctx.currentTime+i*.5+.3)}}
+function enableAudio(){ctx=ctx||new AudioContext();ctx.resume();audioOn=true;beep(1);render()}
+async function run(fn,args){const {error}=await sb.rpc(fn,args);if(error)toast(error.message);else{toast('Tersimpan');load()}}
+function form(title,fields,ok){const d=$('#dlg');d.innerHTML=`<h3>${title}</h3>`+fields.map(f=>`<label>${f.l}</label>${f.o?`<select id="f_${f.k}">${f.o.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`:`<input id="f_${f.k}" type="${f.t||'text'}" value="${f.v??''}">`}`).join('')+`<div class="row"><button id="ok">Simpan</button><button class="g" id="no">Batal</button></div>`;
+ d.showModal();$('#no').onclick=()=>d.close();$('#ok').onclick=()=>{const v={};fields.forEach(f=>v[f.k]=$('#f_'+f.k).value);d.close();ok(v)}}
+const durs=[...Array(10)].map((_,i)=>[(i+1)*30,(i+1)*30>=60?`${Math.floor((i+1)/2)} jam${(i+1)%2?' 30 menit':''}`:'30 menit']);
+const durOpts=durs.map(d=>[d[0],d[1].replace('0 jam','')]);
+// ====== AKSI ======
+const A={
+ start(id){form('START Room',[{k:'c',l:'Nama pelanggan (opsional)'},{k:'m',l:'Durasi berbayar',o:durOpts},{k:'b',l:'Bonus 30 menit (hanya jika ≥3 jam)',o:[[0,'Tidak'],[1,'Ya, aktifkan']]},{k:'l',l:'LIMIT maksimal (menit, kosongkan jika tidak ada)',t:'number'}],v=>run('start_session',{p_room:id,p_cust:v.c,p_min:+v.m,p_bonus:v.b=='1',p_limit:v.l?+v.l:null}))},
+ extend(id){form('EXTEND',[{k:'m',l:'Tambahan durasi',o:durOpts}],v=>run('extend_session',{p_id:id,p_min:+v.m}))},
+ stop(id){if(confirm('Hentikan sesi ini?'))run('stop_session',{p_id:id})},
+ ready(id){run('room_ready',{p_room:id})},
+ pay(id,tot,paid){form('Pembayaran (total tagihan '+rp(tot)+')',[{k:'a',l:'Total sudah dibayar (Rp)',t:'number',v:paid}],v=>run('set_paid',{p_id:id,p_amount:+v.a}))},
+ price(id,p){form('Ubah harga per jam',[{k:'p',l:'Harga (Rp)',t:'number',v:p}],v=>run('set_price',{p_room:id,p_price:+v.p}))}
+};
+// ====== DATA ======
+async function load(){const r=await sb.from('rooms').select('*').order('id');const s=await sb.from('sessions').select('*').is('stopped_at',null);
+ if(r.data){rooms=r.data;sess={};(s.data||[]).forEach(x=>sess[x.room_id]=x);render()}}
+function render(){if(!me)return;const R=me.role,can2=R!='lantai1',can1=R!='lantai2';
+ $('#app').innerHTML=`<header><h1>🎤 Jhonnia Karaoke</h1><span>${me.username} (${R})</span><span id="net"></span>
+ ${can2?`<button class="${audioOn?'k':'r'}" onclick="enableAudio()">${audioOn?'🔊 Suara aktif · tes':'Aktifkan suara'}</button><input type="range" min="0.1" max="1" step="0.1" value="${vol}" oninput="vol=+this.value">`:''}
+ <button class="g" onclick="sb.auth.signOut()">Keluar</button></header>
+ <div class="grid">${rooms.map(r=>{const s=sess[r.id],tot=s?s.price_snapshot*s.paid_min/60:0;
+ return `<div class="card ${r.status}" id="c${r.id}"><h3>${r.name}<span class="tag">${r.category}</span></h3><div class="s">${rp(r.price)}/jam ${R=='manager'?`· <a href="#" onclick="A.price(${r.id},${r.price});return false">ubah</a>`:''}</div>
+ ${s?`<div class="big" id="t${r.id}">--:--</div><div class="s">${s.customer||'Tanpa nama'}<br>Datang ${hm(s.arrived_at)} · Mulai ${hm(s.start_at)} · Selesai ${hm(s.end_at)}<br>Berbayar ${s.paid_min} mnt${s.bonus_min?` + bonus ${s.bonus_min} mnt (gratis)`:''}${s.limit_min?` · LIMIT ${s.limit_min} mnt`:''}</div>
+ <div class="s">Tagihan ${rp(tot)} · Dibayar ${rp(s.paid_amount)} · <b>${s.paid_amount>=tot?'LUNAS':s.paid_amount>0?'SEBAGIAN (sisa '+rp(tot-s.paid_amount)+')':'BELUM LUNAS'}</b></div>
+ ${wibMin(s.end_at)>CLOSE_MIN?'<div class="warn">⚠ Estimasi selesai melewati 23.00</div>':''}${s.limit_min&&s.paid_min+s.bonus_min>s.limit_min?'<div class="warn">⚠ Melebihi LIMIT</div>':''}
+ <div class="row">${can2?`<button onclick="A.extend(${s.id})">EXTEND</button><button class="r" onclick="A.stop(${s.id})">STOP</button>`:''}${can1?`<button class="g" onclick="A.pay(${s.id},${tot},${s.paid_amount})">Bayar</button>`:''}</div>`
+ :`<div class="big">${r.status=='ready'?'TERSEDIA':'CLEANING'}</div><div class="row">${r.status=='ready'&&can2?`<button onclick="A.start(${r.id})">START</button>`:''}${r.status=='cleaning'&&can2?`<button class="k" onclick="A.ready(${r.id})">ROOM READY</button>`:''}</div>`}</div>`}).join('')}</div>`}
+// ====== TIMER (dari timestamp server, bukan dari interval) ======
+function tick(){if(!me)return;const n=now();$('#net')&&($('#net').textContent=navigator.onLine?'':'⚠ OFFLINE');
+ for(const r of rooms){const s=sess[r.id];if(!s)continue;const ms=new Date(s.end_at)-n,c=$('#c'+r.id),t=$('#t'+r.id);if(!t)continue;
+  const a=Math.abs(ms)/1000,txt=`${ms<0?'-':''}${String(Math.floor(a/60)).padStart(2,'0')}:${String(Math.floor(a%60)).padStart(2,'0')}`;t.textContent=txt;
+  c.className='card '+(ms<=0?'x':ms<=3e5?'o':ms<=6e5?'y':'active');
+  if(me.role!='lantai1'){const st=ms<=0?0:ms<=3e5?5:ms<=6e5?10:null;if(st===null)continue;const k=`${s.id}|${s.end_at}|${st}`;
+   if(!seen().includes(k)){localStorage.setItem('seen',JSON.stringify([...seen().slice(-200),k]));queue.push({r:r.name,st});beep(st==0?3:st==5?2:1);showPop()}}}}
+function showPop(){const p=$('#pop');if(!queue.length){p.style.display='none';return}const q=queue[0];if(q.st==10){toast(q.r+': sisa 10 menit');queue.shift();return showPop()}
+ p.style.display='flex';p.firstChild.innerHTML=q.st==5?`<h2>PERINGATAN WAKTU KARAOKE</h2><h1>${q.r}</h1><p>Sisa waktu 5 menit! Informasikan pelanggan bahwa karaoke hampir berakhir, tersisa 1 lagu.</p>`:`<h2>${q.r}</h2><p><b>WAKTU KARAOKE TELAH HABIS.</b><br>Silakan lakukan pengecekan room.</p>`;
+ p.firstChild.innerHTML+=`<p class="s">Antrean peringatan: ${queue.length-1} lagi</p><button onclick="queue.shift();showPop()">OK</button>`}
+// ====== LOGIN & PUBLIK ======
+function loginUI(){$('#app').innerHTML=`<div class="login"><h2>🎤 Jhonnia Karaoke</h2><input id="u" placeholder="Username"><input id="p" type="password" inputmode="numeric" placeholder="PIN"><button style="width:100%" onclick="doLogin()">Masuk</button><p class="s"><a href="#publik" onclick="setTimeout(boot,50)">Halaman pelanggan</a></p></div>`}
+async function doLogin(){const {error}=await sb.auth.signInWithPassword({email:$('#u').value.trim().toLowerCase()+'@jhonnia.app',password:$('#p').value});if(error)toast('Username/PIN salah')}
+async function publik(){const {data}=await sb.from('public_rooms').select('*').order('id');if(!data)return;const n=now();
+ $('#app').innerHTML=`<header><h1>🎤 Jhonnia Karaoke & Resto</h1></header><div class="grid">${data.map(r=>{const busy=r.status!='ready',e=r.end_at&&new Date(r.end_at)>n;
+ return `<div class="card ${busy?'active':''}"><h3>${r.name}<span class="tag">${r.category}</span></h3><div class="s">${rp(r.price)}/jam</div><div class="big" style="font-size:20px">${r.status=='ready'?'Tersedia':'Sedang digunakan'}</div>${busy?`<div class="s">${e?'Estimasi tersedia pukul '+hm(r.end_at):'Sedang dibersihkan'}</div>`:''}</div>`}).join('')}</div>
+ <div style="padding:0 16px 20px"><a href="https://wa.me/6282269273541?text=${encodeURIComponent('Halo Admin Jhonnia, saya ingin booking karaoke.')}"><button class="k">BOOKING VIA WHATSAPP</button></a> <a href="#" onclick="location.hash='';boot();return false" class="s">Login staf</a></div>`}
+let pubTimer;
+async function boot(){clearInterval(pubTimer);await syncTime();
+ if(location.hash=='#publik'){publik();pubTimer=setInterval(publik,15000);return}
+ const {data:{session}}=await sb.auth.getSession();if(!session){me=null;return loginUI()}
+ const {data}=await sb.from('profiles').select('*').eq('id',session.user.id).single();if(!data){toast('Akun belum punya role');return}
+ me=data;await load()}
+sb.auth.onAuthStateChange((e)=>{if(e=='SIGNED_IN'||e=='SIGNED_OUT')boot()});
+sb.channel('live').on('postgres_changes',{event:'*',schema:'public'},()=>me&&load()).subscribe();
+setInterval(tick,1000);setInterval(()=>me&&load(),30000);
+</script></body></html>
