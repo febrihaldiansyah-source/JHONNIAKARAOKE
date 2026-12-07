@@ -86,5 +86,5 @@ async function boot(){clearInterval(pubTimer);await syncTime();
  me=data;await load()}
 sb.auth.onAuthStateChange((e)=>{if(e=='SIGNED_IN'||e=='SIGNED_OUT')boot()});
 sb.channel('live').on('postgres_changes',{event:'*',schema:'public'},()=>me&&load()).subscribe();
-setInterval(tick,1000);setInterval(()=>me&&load(),30000);
+setInterval(tick,1000);setInterval(()=>me&&load(),30000);boot();
 </script></body></html>
