@@ -19,7 +19,7 @@ dialog{border:0;border-radius:16px;padding:18px;width:min(380px,92vw)}dialog lab
 <div id="app"></div><div id="pop"><div></div></div><div id="toast"></div><dialog id="dlg"></dialog>
 <script>
 // ====== ISI DUA BARIS INI (Supabase > Project Settings > API). Pakai anon/publishable key, BUKAN service_role ======
-const SB_URL='ISI_PROJECT_URL', SB_KEY='sb_publishable_zeMRFTh8kFx3ttA9mzCwsA_FNz-QS53';
+const SB_URL='sb_publishable_zeMRFTh8kFx3ttA9mzCwsA_FNz-QS53', SB_KEY='sb_publishable_zeMRFTh8kFx3ttA9mzCwsA_FNz-QS53';
 const CLOSE_MIN=23*60; // batas operasional 23.00 (acuan, tidak memotong sesi otomatis)
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=s=>document.querySelector(s), rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
